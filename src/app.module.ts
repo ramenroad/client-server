@@ -17,6 +17,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import { InteractionModule } from './interaction/interaction.module';
 import { RamenCalendarModule } from './ramen-calendar/ramen-calendar.module';
 import { EventModule } from './event/event.module';
+import { LevelModule } from './level/level.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { EventModule } from './event/event.module';
     InteractionModule,
     RamenCalendarModule,
     EventModule,
+    LevelModule,
   ],
   controllers: [],
   providers: [

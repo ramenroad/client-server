@@ -6,9 +6,11 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { boardSchema } from 'schema/board.schema';
 import { commentSchema } from 'schema/comment.schema';
 import { userSchema } from 'schema/user.schema';
+import { LevelModule } from 'src/level/level.module';
 
 @Module({
   imports: [
+    LevelModule,
     MongooseModule.forFeature([
       { name: 'board', schema: boardSchema },
       { name: 'comment', schema: commentSchema },

@@ -21,6 +21,8 @@ import { getReviewResDTO } from './dto/res/getReview.res.dto';
 import { user } from 'schema/user.schema';
 import { getMyReviewsResDTO } from './dto/res/getMyReviews.res.dto';
 import { Express } from 'express';
+import { LevelService } from 'src/level/level.service';
+import { CreateWithExpResDTO } from 'src/level/dto/res/expResult.res.dto';
 
 @Injectable()
 export class ReviewService {
@@ -31,6 +33,7 @@ export class ReviewService {
     @InjectModel('user') private readonly userModel: Model<user>,
     private readonly commonService: CommonService,
     @InjectConnection() private readonly connection: mongoose.Connection,
+    private readonly levelService: LevelService,
   ) {}
 
   //리뷰작성하기 API
@@ -38,7 +41,7 @@ export class ReviewService {
     user: JwtPayload,
     dto: createReviewReqDTO,
     reviewImages: Express.Multer.File[],
-  ): Promise<void> {
+  ): Promise<CreateWithExpResDTO> {
     const ramenya = await this.ramenyaModel
       .findById(dto.ramenyaId)
       .select('rating reviewCount');
@@ -61,10 +64,11 @@ export class ReviewService {
 
     const transactionSession = await this.connection.startSession();
     const menusArray = dto.menus.split(',').map((item) => item.trim());
+    let review;
 
     try {
       transactionSession.startTransaction();
-      const review = await this.reviewModel.create({
+      review = await this.reviewModel.create({
         userId: user.id,
         ramenyaId: dto.ramenyaId,
         rating: dto.rating,
@@ -107,13 +111,16 @@ export class ReviewService {
       });
 
       await transactionSession.commitTransaction();
-      return;
     } catch (error) {
       await transactionSession.abortTransaction();
       throw new Error('리뷰 작성 실패(DB)');
     } finally {
       await transactionSession.endSession();
     }
+
+    // XP 지급 (실패해도 리뷰 작성은 성공으로 처리)
+    const exp = await this.levelService.grantForReview(user.id, review);
+    return { exp };
   }
 
   async deleteReview(user: JwtPayload, reviewId: string): Promise<void> {
@@ -187,13 +194,14 @@ export class ReviewService {
       });
 
       await transactionSession.commitTransaction();
-      return;
     } catch (error) {
       await transactionSession.abortTransaction();
       throw new Error('리뷰 삭제 transaction 실패');
     } finally {
       await transactionSession.endSession();
     }
+
+    await this.levelService.revokeForReview(reviewId);
   }
 
   async getRamenyaReview(ramenyaId: string, page?: number, limit?: number): Promise<getRamenyaReviewsResDTO> {
@@ -208,7 +216,7 @@ export class ReviewService {
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
-      .populate({ path: 'userId', select: 'nickname profileImageUrl avgReviewRating reviewCount' });
+      .populate({ path: 'userId', select: 'nickname profileImageUrl avgReviewRating reviewCount level' });
 
     const response = {
       lastPage: lastPage,
@@ -331,13 +339,18 @@ export class ReviewService {
       } */
 
       await transactionSession.commitTransaction();
-      return;
     } catch (error) {
       await transactionSession.abortTransaction();
       throw new Error('리뷰 수정 트랜잭션 실패');
     } finally {
       await transactionSession.endSession();
     }
+
+    // 사진/글자 수 보너스 재계산
+    await this.levelService.recalculateForReview(reviewId, {
+      review: dto.review,
+      reviewImageUrls: reviewImagesUrls,
+    });
   }
 
   async getUserReviews(userId: string, page: number, limit: number): Promise<getUserReviewsResDTO> {
