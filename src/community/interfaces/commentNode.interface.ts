@@ -4,6 +4,7 @@ interface PopulatedUser {
     _id: Types.ObjectId;
     nickname: string;
     profileImageUrl: string;
+    level: number;
   }
   
   // 최종 반환될 재귀적인 댓글 트리 노드(Node)의 타입

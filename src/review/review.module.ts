@@ -6,9 +6,11 @@ import { ramenyaSchema } from 'schema/ramenya.schema';
 import { reviewSchema } from 'schema/review.schema';
 import { CommonService } from 'src/common/common.service';
 import { userSchema } from 'schema/user.schema';
+import { LevelModule } from 'src/level/level.module';
 
 @Module({
   imports: [
+    LevelModule,
     MongooseModule.forFeature([
       { name: 'ramenya', schema: ramenyaSchema },
       {

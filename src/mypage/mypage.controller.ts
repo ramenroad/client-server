@@ -22,6 +22,7 @@ import {
 } from '@nestjs/swagger';
 import { JwtPayload } from 'src/common/types/jwtpayloadtype';
 import { getMyInfoResDTO } from './dto/res/getMyInfo.res.dto';
+import { getExpHistoryResDTO } from 'src/level/dto/res/getExpHistory.res.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { updateIsPublicReqDTO } from './dto/req/updateIsPublic.req.dto';
 import { Public } from 'src/common/decorators/public.decorator';
@@ -86,6 +87,25 @@ export class MypageController {
   @Get()
   getMyInfo(@User() user: JwtPayload): Promise<getMyInfoResDTO> {
     return this.mypageService.getMyInfo(user);
+  }
+
+  @ApiOperation({
+    summary: '내 XP 획득 내역 불러오기',
+    description: '실제로 XP가 지급된 내역만 최신순으로 반환합니다. 회수된 내역은 revokedAt이 채워져 있습니다.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'XP 내역 조회 성공',
+    type: getExpHistoryResDTO,
+  })
+  @ApiBearerAuth('accessToken')
+  @Get('/exp-history')
+  getMyExpHistory(
+    @User() user: JwtPayload,
+    @Query('page') page?: number,
+    @Query('limit') limit?: number,
+  ): Promise<getExpHistoryResDTO> {
+    return this.mypageService.getMyExpHistory(user, page, limit);
   }
 
   @ApiOperation({

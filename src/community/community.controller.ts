@@ -1,3 +1,4 @@
+import { CreateWithExpResDTO } from 'src/level/dto/res/expResult.res.dto';
 import { Body, Controller, Post, UploadedFiles, UseInterceptors, BadRequestException, Get, Query, Param, Delete, Patch, UseGuards } from '@nestjs/common';
 import { CommunityService } from './community.service';
 import { ApiBearerAuth, ApiConsumes, ApiOperation, ApiResponse } from '@nestjs/swagger';
@@ -25,7 +26,8 @@ export class CommunityController {
   })
   @ApiResponse({
     status: 201,
-    description: '게시글 작성 성공',
+    description: '게시글 작성 성공 (exp: XP 지급 결과, 레벨업 시 levelUp 포함)',
+    type: CreateWithExpResDTO,
   })
   @ApiResponse({
     status: 500,
@@ -39,7 +41,7 @@ export class CommunityController {
     @User() user: JwtPayload,
     @Body() dto: createBoardReqDTO,
     @UploadedFiles() Images: Express.Multer.File[],
-  ): Promise<void> {
+  ): Promise<CreateWithExpResDTO> {
     // 이미지 개수 제한 (최대 10장)
     if (Images && Images.length > 10) {
       throw new BadRequestException('이미지는 최대 10장까지만 업로드할 수 있습니다.');
@@ -220,7 +222,8 @@ export class CommunityController {
   })
   @ApiResponse({
     status: 200,
-    description: '댓글/답글 작성 성공',
+    description: '댓글/답글 작성 성공 (exp: XP 지급 결과, 레벨업 시 levelUp 포함)',
+    type: CreateWithExpResDTO,
   })
   @ApiResponse({
     status: 404,
@@ -240,7 +243,7 @@ export class CommunityController {
     @User() user: JwtPayload,
     @Param('boardId') boardId: string,
     @Body() dto: createCommentReqDTO,
-  ): Promise<void> {
+  ): Promise<CreateWithExpResDTO> {
     return this.communityService.createComment(user, boardId, dto)
   }
 

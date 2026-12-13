@@ -29,6 +29,7 @@ import { getUserReviewsResDTO } from './dto/res/getUserReviews.res.dto';
 import { getReviewResDTO } from './dto/res/getReview.res.dto';
 import { getMyReviewsResDTO } from './dto/res/getMyReviews.res.dto';
 import { Express } from 'express';
+import { CreateWithExpResDTO } from 'src/level/dto/res/expResult.res.dto';
 
 @Controller('review')
 export class ReviewController {
@@ -39,7 +40,8 @@ export class ReviewController {
   })
   @ApiResponse({
     status: 201,
-    description: '리뷰 작성 성공',
+    description: '리뷰 작성 성공 (exp: XP 지급 결과, 레벨업 시 levelUp 포함)',
+    type: CreateWithExpResDTO,
   })
   @ApiResponse({
     status: 500,
@@ -53,7 +55,7 @@ export class ReviewController {
     @User() user: JwtPayload,
     @Body() dto: createReviewReqDTO,
     @UploadedFiles() reviewImages: Express.Multer.File[],
-  ): Promise<void> {
+  ): Promise<CreateWithExpResDTO> {
     return this.reviewService.createReview(user, dto, reviewImages);
   }
 

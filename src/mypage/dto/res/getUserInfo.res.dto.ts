@@ -35,4 +35,10 @@ export class getUserInfoResDTO {
     example: 10,
   })
   currentMonthReviewCount: number;
+
+  @ApiProperty({
+    description: '유저 레벨 (비공개 프로필이어도 공개)',
+    example: 12,
+  })
+  level: number;
 }

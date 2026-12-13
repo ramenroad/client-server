@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { ObjectId } from 'mongoose';
+import { LevelProgressDTO } from 'src/level/dto/res/levelProgress.res.dto';
 
 export class getMyInfoResDTO {
   @ApiProperty({
@@ -16,4 +17,10 @@ export class getMyInfoResDTO {
 
   @ApiProperty()
   profileImageUrl: string;
+
+  @ApiProperty({
+    description: '레벨 진행 정보 (레벨, 누적 XP, 현재/다음 레벨 시작 XP)',
+    type: LevelProgressDTO,
+  })
+  levelProgress: LevelProgressDTO;
 }

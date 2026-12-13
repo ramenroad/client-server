@@ -15,6 +15,8 @@ import { CommentNode } from './interfaces/commentNode.interface';
 import { user } from 'schema/user.schema';
 import { updateCommentReqDTO } from './dto/req/uodateComment.req.dto';
 import { CommentNodeResDTO } from './dto/res/getComments.res.dto';
+import { LevelService } from 'src/level/level.service';
+import { CreateWithExpResDTO } from 'src/level/dto/res/expResult.res.dto';
 
 @Injectable()
 export class CommunityService {
@@ -26,10 +28,11 @@ export class CommunityService {
         private readonly commentModel: Model<Comment>,
         @InjectModel('user')
         private readonly userModel: Model<user>,
-        @InjectConnection() private readonly connection: mongoose.Connection
+        @InjectConnection() private readonly connection: mongoose.Connection,
+        private readonly levelService: LevelService,
     ) { }
 
-    async createBoard(user: JwtPayload, dto: createBoardReqDTO, Images: Express.Multer.File[]): Promise<void> {
+    async createBoard(user: JwtPayload, dto: createBoardReqDTO, Images: Express.Multer.File[]): Promise<CreateWithExpResDTO> {
 
         //이미지 s3에 업로드
         const ImageUrls = [];
@@ -51,7 +54,8 @@ export class CommunityService {
             ImageUrls: ImageUrls
         });
 
-        return
+        const exp = await this.levelService.grantForBoard(user.id, board);
+        return { exp };
     }
 
     async getAllBoards(page?: number, limit?: number, category?: string): Promise<getAllBoardsResDTO> {
@@ -83,7 +87,7 @@ export class CommunityService {
             .limit(limit)
             .sort({ createdAt: -1 })
             .select('_id category title body likeCount viewCount commentCount ImageUrls createdAt updatedAt')
-            .populate({ path: 'userId', select: 'nickname profileImageUrl' })
+            .populate({ path: 'userId', select: 'nickname profileImageUrl level' })
         } else if (category == 'ranking') {
             const sevenDaysAgo = new Date();
             sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 8);
@@ -96,7 +100,7 @@ export class CommunityService {
             .limit(limit)
             .sort({ likeCount: -1 })
             .select('_id category title body likeCount viewCount commentCount ImageUrls createdAt updatedAt')
-            .populate({ path: 'userId', select: 'nickname profileImageUrl' })
+            .populate({ path: 'userId', select: 'nickname profileImageUrl level' })
         } else {
             boards = await this.boardModel.find({ isDeleted: false })
             .skip((page - 1) * limit)
@@ -104,7 +108,7 @@ export class CommunityService {
             .where({ category: category })
             .sort({ createdAt: -1 })
             .select('_id category title body likeCount viewCount commentCount ImageUrls createdAt updatedAt')
-            .populate({ path: 'userId', select: 'nickname profileImageUrl' })
+            .populate({ path: 'userId', select: 'nickname profileImageUrl level' })
         }
 
         return {
@@ -118,7 +122,7 @@ export class CommunityService {
         const board = await this.boardModel.findById(boardId)
             .where({ isDeleted: false })
             .select('_id category title body likeCount likeUserIds viewCount commentCount ImageUrls createdAt updatedAt isDeleted deletedAt')
-            .populate({ path: 'userId', select: 'nickname profileImageUrl' })
+            .populate({ path: 'userId', select: 'nickname profileImageUrl level' })
 
         if (!board) {
             throw new NotFoundException();
@@ -190,6 +194,7 @@ export class CommunityService {
 
         await this.boardModel.findByIdAndUpdate(boardId, { isDeleted: true, deletedAt: new Date() });
 
+        await this.levelService.revokeForBoard(boardId);
         return
     }
 
@@ -210,6 +215,7 @@ export class CommunityService {
 
         await this.boardModel.findByIdAndUpdate(boardId, { $inc: { likeCount: 1 }, $push: { likeUserIds: user.id } });
 
+        await this.levelService.grantForBoardLike(String(board.userId), boardId, user.id);
         return
     }
 
@@ -233,7 +239,7 @@ export class CommunityService {
         return
     }
 
-    async createComment(user: JwtPayload, boardId: string, dto: createCommentReqDTO): Promise<void> {
+    async createComment(user: JwtPayload, boardId: string, dto: createCommentReqDTO): Promise<CreateWithExpResDTO> {
 
         const board = await this.boardModel.findById(boardId);
 
@@ -265,16 +271,19 @@ export class CommunityService {
             newCommentData.depth = parentComment.depth + 1;
         }
 
-        await this.commentModel.create(newCommentData);
+        const comment = await this.commentModel.create(newCommentData);
 
         await this.boardModel.findByIdAndUpdate(boardId, { $inc: { commentCount: 1 } });
+
+        const exp = await this.levelService.grantForComment(user.id, comment, String(board.userId));
+        return { exp };
     }
 
     async getComments(user: JwtPayload | undefined, boardId: string): Promise<CommentNodeResDTO[]> {
 
         const allCommentsData = await this.commentModel.find({ boardId: boardId })
             .select('_id userId body likeCount likeUserIds parentCommentId depth createdAt updatedAt isDeleted deletedAt')
-            .populate({ path: 'userId', select: '_id nickname profileImageUrl' })
+            .populate({ path: 'userId', select: '_id nickname profileImageUrl level' })
             .sort({ createdAt: 'asc' })
             .lean(); 
 
@@ -334,6 +343,8 @@ export class CommunityService {
         }
         
         await this.commentModel.findByIdAndUpdate(commentId, { isDeleted: true, deletedAt: new Date() });
+
+        await this.levelService.revokeForComment(commentId);
     }
 
     async updateComment(user: JwtPayload, boardId: string, commentId: string, dto: updateCommentReqDTO): Promise<void> {

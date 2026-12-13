@@ -20,6 +20,12 @@ class UserInfo {
       'https://ramenroad-dev.s3.amazonaws.com/images/profiles/5.jpg.webp',
   })
   profileImageUrl: string;
+
+  @ApiProperty({
+    description: '작성자 레벨',
+    example: 12,
+  })
+  level: number;
 }
 
 class BoardDetail {

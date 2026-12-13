@@ -38,6 +38,13 @@ export class CommentUserResDTO {
   })
   @IsString()
   profileImageUrl: string;
+
+  @ApiProperty({
+    type: Number,
+    description: '작성자 레벨',
+    example: 12,
+  })
+  level: number;
 }
 
 export class CommentNodeResDTO {
