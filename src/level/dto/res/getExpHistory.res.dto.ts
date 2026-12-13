@@ -4,7 +4,14 @@ class ExpHistoryItemDTO {
   @ApiProperty({ type: String })
   _id: unknown;
 
-  @ApiProperty({ enum: ['REVIEW_CREATE', 'BOARD_CREATE', 'COMMENT_CREATE', 'BOARD_LIKE_RECEIVED'] })
+  @ApiProperty({
+    enum: [
+      'REVIEW_CREATE',
+      'BOARD_CREATE',
+      'COMMENT_CREATE',
+      'BOARD_LIKE_RECEIVED',
+    ],
+  })
   action: string;
 
   @ApiProperty({ description: '대상 id (좋아요는 `${boardId}:${likerId}`)' })
@@ -16,7 +23,11 @@ class ExpHistoryItemDTO {
   @ApiProperty({ example: 40 })
   amount: number;
 
-  @ApiProperty({ description: '회수된 경우 회수 시각', nullable: true, type: Date })
+  @ApiProperty({
+    description: '회수된 경우 회수 시각',
+    nullable: true,
+    type: Date,
+  })
   revokedAt: Date | null;
 
   @ApiProperty()

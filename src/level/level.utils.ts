@@ -11,7 +11,9 @@ import {
 /** 레벨 L에 도달하는 데 필요한 누적 XP */
 export function requiredExp(level: number): number {
   if (level <= 1) return 0;
-  return Math.floor(LEVEL_CURVE.BASE * Math.pow(level - 1, LEVEL_CURVE.EXPONENT));
+  return Math.floor(
+    LEVEL_CURVE.BASE * Math.pow(level - 1, LEVEL_CURVE.EXPONENT),
+  );
 }
 
 /** 누적 XP로 레벨 계산 (상한 없음) */
@@ -19,7 +21,8 @@ export function calcLevel(exp: number): number {
   if (!exp || exp < LEVEL_CURVE.BASE) return 1;
 
   // 역함수로 근삿값을 구한 뒤, 부동소수점 오차를 정수 비교로 보정한다.
-  let level = Math.floor(Math.pow(exp / LEVEL_CURVE.BASE, 1 / LEVEL_CURVE.EXPONENT)) + 1;
+  let level =
+    Math.floor(Math.pow(exp / LEVEL_CURVE.BASE, 1 / LEVEL_CURVE.EXPONENT)) + 1;
   while (level > 1 && requiredExp(level) > exp) level--;
   while (requiredExp(level + 1) <= exp) level++;
   return level;
@@ -77,7 +80,8 @@ export function calcReviewExp(reviewText: string, imageCount: number): number {
 
   let amount = REVIEW_EXP.BASE;
   if (imageCount > 0) amount += REVIEW_EXP.PHOTO_BONUS;
-  if (length >= REVIEW_EXP.LONG_TEXT_LENGTH) amount += REVIEW_EXP.LONG_TEXT_BONUS;
+  if (length >= REVIEW_EXP.LONG_TEXT_LENGTH)
+    amount += REVIEW_EXP.LONG_TEXT_BONUS;
   return amount;
 }
 

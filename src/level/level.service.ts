@@ -47,7 +47,8 @@ export class LevelService {
   private readonly logger = new Logger(LevelService.name);
 
   constructor(
-    @InjectModel('expHistory') private readonly expHistoryModel: Model<ExpHistory>,
+    @InjectModel('expHistory')
+    private readonly expHistoryModel: Model<ExpHistory>,
     @InjectModel('user') private readonly userModel: Model<user>,
   ) {}
 
@@ -55,10 +56,18 @@ export class LevelService {
 
   async grantForReview(
     userId: string,
-    review: { _id: unknown; ramenyaId: unknown; review: string; reviewImageUrls?: string[] },
+    review: {
+      _id: unknown;
+      ramenyaId: unknown;
+      review: string;
+      reviewImageUrls?: string[];
+    },
   ): Promise<ExpResultDTO | null> {
     return this.safely('grantForReview', async () => {
-      const amount = calcReviewExp(review.review, review.reviewImageUrls?.length ?? 0);
+      const amount = calcReviewExp(
+        review.review,
+        review.reviewImageUrls?.length ?? 0,
+      );
       if (amount <= 0) return null;
 
       return this.grant({
@@ -71,7 +80,10 @@ export class LevelService {
     });
   }
 
-  async grantForBoard(userId: string, board: { _id: unknown; body: string }): Promise<ExpResultDTO | null> {
+  async grantForBoard(
+    userId: string,
+    board: { _id: unknown; body: string },
+  ): Promise<ExpResultDTO | null> {
     return this.safely('grantForBoard', async () => {
       if (!isBoardEligible(board.body)) return null;
 
@@ -108,7 +120,11 @@ export class LevelService {
    * 게시글 좋아요를 받은 작성자에게 지급.
    * (게시글, 누른 사람) 조합당 평생 1회 — 취소 후 다시 눌러도 재지급하지 않는다.
    */
-  async grantForBoardLike(boardOwnerId: string, boardId: string, likerId: string): Promise<void> {
+  async grantForBoardLike(
+    boardOwnerId: string,
+    boardId: string,
+    likerId: string,
+  ): Promise<void> {
     await this.safely('grantForBoardLike', async () => {
       if (String(boardOwnerId) === String(likerId)) return null;
 
@@ -126,22 +142,34 @@ export class LevelService {
 
   async revokeForReview(reviewId: string): Promise<void> {
     await this.safely('revokeForReview', () =>
-      this.revoke({ action: ExpAction.REVIEW_CREATE, sourceId: String(reviewId) }),
+      this.revoke({
+        action: ExpAction.REVIEW_CREATE,
+        sourceId: String(reviewId),
+      }),
     );
   }
 
   /** 게시글 XP + 그 게시글로 받은 좋아요 XP를 함께 회수 */
   async revokeForBoard(boardId: string): Promise<void> {
     await this.safely('revokeForBoard', async () => {
-      await this.revoke({ action: ExpAction.BOARD_CREATE, sourceId: String(boardId) });
-      await this.revoke({ action: ExpAction.BOARD_LIKE_RECEIVED, refId: String(boardId) });
+      await this.revoke({
+        action: ExpAction.BOARD_CREATE,
+        sourceId: String(boardId),
+      });
+      await this.revoke({
+        action: ExpAction.BOARD_LIKE_RECEIVED,
+        refId: String(boardId),
+      });
       return null;
     });
   }
 
   async revokeForComment(commentId: string): Promise<void> {
     await this.safely('revokeForComment', () =>
-      this.revoke({ action: ExpAction.COMMENT_CREATE, sourceId: String(commentId) }),
+      this.revoke({
+        action: ExpAction.COMMENT_CREATE,
+        sourceId: String(commentId),
+      }),
     );
   }
 
@@ -162,7 +190,10 @@ export class LevelService {
 
       if (!history || history.blockedReason) return null;
 
-      const newAmount = calcReviewExp(review.review, review.reviewImageUrls?.length ?? 0);
+      const newAmount = calcReviewExp(
+        review.review,
+        review.reviewImageUrls?.length ?? 0,
+      );
       const diff = newAmount - history.amount;
       if (diff === 0) return null;
 
@@ -194,8 +225,14 @@ export class LevelService {
           description: `리뷰 작성 (본문 ${REVIEW_EXP.MIN_LENGTH}자 이상)`,
           dailyLimitCount: DAILY_LIMIT_COUNT[ExpAction.REVIEW_CREATE],
           bonuses: [
-            { amount: REVIEW_EXP.PHOTO_BONUS, description: '사진 1장 이상 첨부' },
-            { amount: REVIEW_EXP.LONG_TEXT_BONUS, description: `본문 ${REVIEW_EXP.LONG_TEXT_LENGTH}자 이상` },
+            {
+              amount: REVIEW_EXP.PHOTO_BONUS,
+              description: '사진 1장 이상 첨부',
+            },
+            {
+              amount: REVIEW_EXP.LONG_TEXT_BONUS,
+              description: `본문 ${REVIEW_EXP.LONG_TEXT_LENGTH}자 이상`,
+            },
           ],
           note: `같은 매장 리뷰는 ${REVIEW_EXP.SAME_RAMENYA_COOLDOWN_DAYS}일에 한 번만 XP를 받아요.`,
         },
@@ -228,7 +265,11 @@ export class LevelService {
     };
   }
 
-  async getExpHistory(userId: string, page = 1, limit = 20): Promise<getExpHistoryResDTO> {
+  async getExpHistory(
+    userId: string,
+    page = 1,
+    limit = 20,
+  ): Promise<getExpHistoryResDTO> {
     const safePage = Math.max(1, Number(page) || 1);
     const safeLimit = Math.min(100, Math.max(1, Number(limit) || 20));
     const filter = { userId: new Types.ObjectId(userId), amount: { $gt: 0 } };
@@ -263,7 +304,8 @@ export class LevelService {
     // 같은 매장 리뷰 쿨다운
     if (action === ExpAction.REVIEW_CREATE && ramenyaId) {
       const cooldownStart = new Date(
-        Date.now() - REVIEW_EXP.SAME_RAMENYA_COOLDOWN_DAYS * 24 * 60 * 60 * 1000,
+        Date.now() -
+          REVIEW_EXP.SAME_RAMENYA_COOLDOWN_DAYS * 24 * 60 * 60 * 1000,
       );
       const recent = await this.expHistoryModel.exists({
         userId: userObjectId,
@@ -312,7 +354,10 @@ export class LevelService {
     }
 
     if (amount <= 0) {
-      const current = await this.userModel.findById(userObjectId).select('exp level').lean();
+      const current = await this.userModel
+        .findById(userObjectId)
+        .select('exp level')
+        .lean();
       return {
         gained: 0,
         blockedReason,
@@ -332,12 +377,22 @@ export class LevelService {
     };
   }
 
-  private async revoke(filter: { action: ExpAction; sourceId?: string; refId?: string }): Promise<null> {
-    const query: Record<string, unknown> = { action: filter.action, revokedAt: null };
+  private async revoke(filter: {
+    action: ExpAction;
+    sourceId?: string;
+    refId?: string;
+  }): Promise<null> {
+    const query: Record<string, unknown> = {
+      action: filter.action,
+      revokedAt: null,
+    };
     if (filter.sourceId) query.sourceId = filter.sourceId;
     if (filter.refId) query.refId = filter.refId;
 
-    const histories = await this.expHistoryModel.find(query).select('_id userId amount').lean();
+    const histories = await this.expHistoryModel
+      .find(query)
+      .select('_id userId amount')
+      .lean();
 
     for (const history of histories) {
       // 동시에 두 번 회수되지 않도록 revokedAt: null 조건으로 하나씩 처리
@@ -360,7 +415,13 @@ export class LevelService {
     const before = await this.userModel
       .findByIdAndUpdate(
         userId,
-        [{ $set: { exp: { $max: [0, { $add: [{ $ifNull: ['$exp', 0] }, delta] }] } } }],
+        [
+          {
+            $set: {
+              exp: { $max: [0, { $add: [{ $ifNull: ['$exp', 0] }, delta] }] },
+            },
+          },
+        ],
         { new: false },
       )
       .select('exp level')
@@ -379,11 +440,17 @@ export class LevelService {
     return { exp, level, prevLevel };
   }
 
-  private async safely<T>(name: string, fn: () => Promise<T>): Promise<T | null> {
+  private async safely<T>(
+    name: string,
+    fn: () => Promise<T>,
+  ): Promise<T | null> {
     try {
       return await fn();
     } catch (error) {
-      this.logger.error(`[Level] ${name} 실패: ${error?.message ?? error}`, error?.stack);
+      this.logger.error(
+        `[Level] ${name} 실패: ${error?.message ?? error}`,
+        error?.stack,
+      );
       return null;
     }
   }

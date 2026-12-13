@@ -43,7 +43,12 @@ describe('level.utils', () => {
   });
 
   it('getLevelProgress', () => {
-    expect(getLevelProgress(700)).toEqual({ level: 10, exp: 700, currentLevelExp: 650, nextLevelExp: requiredExp(11) });
+    expect(getLevelProgress(700)).toEqual({
+      level: 10,
+      exp: 700,
+      currentLevelExp: 650,
+      nextLevelExp: requiredExp(11),
+    });
     expect(getLevelProgress(-5).exp).toBe(0);
   });
 

@@ -1,7 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 class LevelCurveDTO {
-  @ApiProperty({ description: '레벨 L 필요 누적 XP = floor(base * (L-1)^exponent)', example: 30 })
+  @ApiProperty({
+    description: '레벨 L 필요 누적 XP = floor(base * (L-1)^exponent)',
+    example: 30,
+  })
   base: number;
 
   @ApiProperty({ example: 1.4 })
@@ -43,7 +46,10 @@ class ExpRuleDTO {
   @ApiProperty({ example: '리뷰 작성 (본문 20자 이상)' })
   description: string;
 
-  @ApiProperty({ description: '하루에 XP를 받을 수 있는 최대 건수', example: 3 })
+  @ApiProperty({
+    description: '하루에 XP를 받을 수 있는 최대 건수',
+    example: 3,
+  })
   dailyLimitCount: number;
 
   @ApiProperty({ type: [ExpBonusDTO] })

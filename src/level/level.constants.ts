@@ -85,8 +85,20 @@ export const LEVEL_TIERS: LevelTier[] = [
   { minLevel: 70, color: '#E85500', solidTextColor: '#FFFFFF' },
   { minLevel: 80, color: '#A16207', solidTextColor: '#FFFFFF' },
   { minLevel: 90, color: '#1F2937', solidTextColor: '#F5C56B' },
-  { minLevel: 100, color: '#111111', solidTextColor: '#FFFFFF', borderColor: '#FF5E00', icon: 'flame' },
-  { minLevel: 200, color: '#111111', solidTextColor: '#FFD27A', borderColor: '#FFD27A', icon: 'crown' },
+  {
+    minLevel: 100,
+    color: '#111111',
+    solidTextColor: '#FFFFFF',
+    borderColor: '#FF5E00',
+    icon: 'flame',
+  },
+  {
+    minLevel: 200,
+    color: '#111111',
+    solidTextColor: '#FFD27A',
+    borderColor: '#FFD27A',
+    icon: 'crown',
+  },
 ];
 
 export const KST_OFFSET_MS = 9 * 60 * 60 * 1000;

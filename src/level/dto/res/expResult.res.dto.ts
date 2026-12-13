@@ -9,11 +9,15 @@ export class LevelUpDTO {
 }
 
 export class ExpResultDTO {
-  @ApiProperty({ description: '이번에 획득한 XP (상한/제한에 걸리면 0)', example: 50 })
+  @ApiProperty({
+    description: '이번에 획득한 XP (상한/제한에 걸리면 0)',
+    example: 50,
+  })
   gained: number;
 
   @ApiProperty({
-    description: '0XP 처리 사유 (DAILY_LIMIT: 하루 상한, RAMENYA_COOLDOWN: 같은 매장 30일 제한)',
+    description:
+      '0XP 처리 사유 (DAILY_LIMIT: 하루 상한, RAMENYA_COOLDOWN: 같은 매장 30일 제한)',
     example: null,
     nullable: true,
     type: String,
@@ -26,7 +30,11 @@ export class ExpResultDTO {
   @ApiProperty({ description: '지급 후 레벨', example: 5 })
   level: number;
 
-  @ApiProperty({ description: '레벨업 했을 때만 값이 있음', type: LevelUpDTO, nullable: true })
+  @ApiProperty({
+    description: '레벨업 했을 때만 값이 있음',
+    type: LevelUpDTO,
+    nullable: true,
+  })
   levelUp: LevelUpDTO | null;
 }
 
