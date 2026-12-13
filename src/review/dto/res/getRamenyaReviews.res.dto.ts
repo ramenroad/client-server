@@ -31,6 +31,13 @@ export class User {
     type: Number
   })
   reviewCount: number;
+
+  @ApiProperty({
+    description: '유저 레벨',
+    example: 12,
+    type: Number
+  })
+  level: number;
 }
 
 export class Review {

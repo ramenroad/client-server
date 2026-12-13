@@ -76,7 +76,7 @@ export class RamenyaService {
       .populate({
         path: 'reviews',
         options: { limit: 3, sort: { createdAt: -1 } },
-        populate: { path: 'userId', select: 'nickname profileImageUrl' },
+        populate: { path: 'userId', select: 'nickname profileImageUrl level' },
       })
       .populate({
         path: 'menuBoard',

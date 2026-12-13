@@ -66,6 +66,18 @@ export class user extends Document {
   })
   reviewCount: number;
 
+  /** 누적 경험치 (expHistory의 미회수 amount 합) */
+  @Prop({
+    default: 0,
+  })
+  exp: number;
+
+  /** exp로 계산한 레벨 (조회 성능을 위해 저장) */
+  @Prop({
+    default: 1,
+  })
+  level: number;
+
   @Prop({
     default: null,
   })

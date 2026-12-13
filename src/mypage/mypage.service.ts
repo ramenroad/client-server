@@ -27,6 +27,8 @@ import { getRecentViewedRamenyaResDTO } from './dto/res/getRecentViewedRamenya.r
 import { getMyCommentsResDTO } from './dto/res/getMyComments.res.dto';
 import { Bookmark } from 'schema/bookmark.schema';
 import { getMyBookmarksResDTO } from './dto/res/getMyBookmarks.res.dto';
+import { LevelService } from 'src/level/level.service';
+import { getExpHistoryResDTO } from 'src/level/dto/res/getExpHistory.res.dto';
 
 @Injectable()
 export class MypageService {
@@ -40,6 +42,7 @@ export class MypageService {
     @InjectModel('viewHistory') private readonly viewHistoryModel: Model<ViewHistory>,
     @InjectModel('comment') private readonly commentModel: Model<Comment>,
     @InjectModel('bookmark') private readonly bookmarkModel: Model<Bookmark>,
+    private readonly levelService: LevelService,
   ) {}
 
   async updateNickname(user: JwtPayload, dto: updateNicknameReqDTO) {
@@ -62,13 +65,23 @@ export class MypageService {
   async getMyInfo(user: JwtPayload): Promise<getMyInfoResDTO> {
     const myInfo = await this.userModel
       .findById(user.id)
-      .select('nickname email profileImageUrl');
+      .select('nickname email profileImageUrl exp')
+      .lean();
 
     if (!myInfo) {
       throw new NotFoundException('내 정보 조회 실패');
     }
 
-    return myInfo;
+    const { exp, ...info } = myInfo;
+
+    return {
+      ...info,
+      levelProgress: this.levelService.getProgress(exp ?? 0),
+    };
+  }
+
+  async getMyExpHistory(user: JwtPayload, page?: number, limit?: number): Promise<getExpHistoryResDTO> {
+    return this.levelService.getExpHistory(user.id, page, limit);
   }
 
   async updateProfileImage(
@@ -103,7 +116,7 @@ export class MypageService {
   async getUserInfo(userId: string): Promise<getUserInfoResDTO> {
     const user = await this.userModel
       .findById(userId)
-      .select('nickname profileImageUrl avgReviewRating reviewCount isPublic');
+      .select('nickname profileImageUrl avgReviewRating reviewCount isPublic level');
 
     if (!user) {
       throw new NotFoundException('유저 정보 조회 실패');
@@ -124,6 +137,7 @@ export class MypageService {
       reviewCount: user.reviewCount,
       isPublic: user.isPublic,
       currentMonthReviewCount: reviewCount30Days,
+      level: user.level ?? 1,
     };
 
     return response;

@@ -11,9 +11,10 @@ import { boardSchema } from 'schema/board.schema';
 import { viewHistorySchema } from 'schema/viewHistory.schema';
 import { commentSchema } from 'schema/comment.schema';
 import { bookmarkSchema } from 'schema/bookmark.schema';
+import { LevelModule } from 'src/level/level.module';
 
 @Module({
-  imports: [MongooseModule.forFeature([
+  imports: [LevelModule, MongooseModule.forFeature([
     { name: 'user', schema: userSchema },
     { name: 'review', schema: reviewSchema },
     { name: 'notice', schema: noticeSchema },
