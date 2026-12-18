@@ -23,7 +23,7 @@ export class CommonService {
     });
     this.s3 = new AWS.S3();
     this.MAXIMUM_IMAGE_SIZE = 5000000; // 이미지 용량 5MB 제한
-    this.ACCEPTABLE_MIME_TYPES = ['image/jpg', 'image/png', 'image/jpeg']; // 이미지 확장자 제한
+    this.ACCEPTABLE_MIME_TYPES = ['image/jpg', 'image/png', 'image/jpeg', 'image/webp']; // 이미지 확장자 제한
     this.S3_BUCKET_NAME = process.env.S3_BUCKET_NAME;
   }
 
@@ -34,7 +34,7 @@ export class CommonService {
   ): Promise<string | Error> {
     if (!this.ACCEPTABLE_MIME_TYPES.includes(file.mimetype)) {
       throw new BadRequestException(
-        '이미지 파일 확장자는 jpg, png, jpeg만 가능합니다.',
+        '이미지 파일 확장자는 jpg, png, jpeg, webp만 가능합니다.',
       );
     }
     if (file.size > this.MAXIMUM_IMAGE_SIZE) {
