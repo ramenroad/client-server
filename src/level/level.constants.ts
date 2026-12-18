@@ -47,9 +47,9 @@ export const BOARD_LIKE_EXP = {
   AMOUNT: 1,
 } as const;
 
-/** 하루(KST)에 XP를 받을 수 있는 최대 건수 */
-export const DAILY_LIMIT_COUNT: Record<ExpAction, number> = {
-  [ExpAction.REVIEW_CREATE]: 3,
+/** 하루(KST)에 XP를 받을 수 있는 최대 건수 (null: 제한 없음) */
+export const DAILY_LIMIT_COUNT: Record<ExpAction, number | null> = {
+  [ExpAction.REVIEW_CREATE]: null,
   [ExpAction.BOARD_CREATE]: 3,
   [ExpAction.COMMENT_CREATE]: 10,
   [ExpAction.BOARD_LIKE_RECEIVED]: 10,
