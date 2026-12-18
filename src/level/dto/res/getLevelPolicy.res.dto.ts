@@ -47,10 +47,12 @@ class ExpRuleDTO {
   description: string;
 
   @ApiProperty({
-    description: '하루에 XP를 받을 수 있는 최대 건수',
+    description: '하루에 XP를 받을 수 있는 최대 건수 (null: 제한 없음)',
     example: 3,
+    nullable: true,
+    type: Number,
   })
-  dailyLimitCount: number;
+  dailyLimitCount: number | null;
 
   @ApiProperty({ type: [ExpBonusDTO] })
   bonuses: ExpBonusDTO[];

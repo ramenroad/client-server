@@ -321,8 +321,9 @@ export class LevelService {
       }
     }
 
-    // 하루 상한
-    if (!blockedReason) {
+    // 하루 상한 (null이면 제한 없음)
+    const dailyLimit = DAILY_LIMIT_COUNT[action];
+    if (!blockedReason && dailyLimit !== null) {
       const todayCount = await this.expHistoryModel.countDocuments({
         userId: userObjectId,
         action,
@@ -330,7 +331,7 @@ export class LevelService {
         amount: { $gt: 0 },
         revokedAt: null,
       });
-      if (todayCount >= DAILY_LIMIT_COUNT[action]) {
+      if (todayCount >= dailyLimit) {
         amount = 0;
         blockedReason = ExpBlockedReason.DAILY_LIMIT;
       }
