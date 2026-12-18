@@ -38,8 +38,9 @@ export class createReviewReqDTO {
       type: 'string',
       format: 'binary',
     },
+    maxItems: 10,
     example: ['image1.jpg', 'image2.jpg'],
-    description: '리뷰 이미지',
+    description: '리뷰 이미지 (최대 10장)',
   })
   reviewImages?: Express.Multer.File[];
 }

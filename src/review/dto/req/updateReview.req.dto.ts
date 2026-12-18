@@ -46,7 +46,7 @@ export class updateReviewReqDTO {
       format: 'binary',
     },
     example: ['image1.jpg', 'image2.jpg'],
-    description: '리뷰 이미지',
+    description: '리뷰 이미지 (reviewImageUrls와 합쳐 최대 10장)',
   })
   reviewImages?: Express.Multer.File[];
 }

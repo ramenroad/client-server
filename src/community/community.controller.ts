@@ -3,6 +3,7 @@ import { Body, Controller, Post, UploadedFiles, UseInterceptors, BadRequestExcep
 import { CommunityService } from './community.service';
 import { ApiBearerAuth, ApiConsumes, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { FilesInterceptor } from '@nestjs/platform-express';
+import { IMAGE_UPLOAD_OPTIONS } from 'src/common/constants/image-upload.constant';
 import { User } from 'src/common/decorators/user.decorator';
 import { JwtPayload } from 'src/common/types/jwtpayloadtype';
 import { Express } from 'express';
@@ -35,7 +36,7 @@ export class CommunityController {
   })
   @ApiConsumes('multipart/form-data')
   @ApiBearerAuth('accessToken')
-  @UseInterceptors(FilesInterceptor('Images'))
+  @UseInterceptors(FilesInterceptor('Images', undefined, IMAGE_UPLOAD_OPTIONS))
   @Post('board')
   createBoard(
     @User() user: JwtPayload,
@@ -122,7 +123,7 @@ export class CommunityController {
   })
   @ApiConsumes('multipart/form-data')
   @ApiBearerAuth('accessToken')
-  @UseInterceptors(FilesInterceptor('Images'))
+  @UseInterceptors(FilesInterceptor('Images', undefined, IMAGE_UPLOAD_OPTIONS))
   @Patch('/board/:boardId')
   updateBoard(
     @User() user: JwtPayload,

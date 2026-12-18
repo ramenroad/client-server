@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   InternalServerErrorException,
@@ -23,6 +24,7 @@ import { getMyReviewsResDTO } from './dto/res/getMyReviews.res.dto';
 import { Express } from 'express';
 import { LevelService } from 'src/level/level.service';
 import { CreateWithExpResDTO } from 'src/level/dto/res/expResult.res.dto';
+import { MAX_REVIEW_IMAGE_COUNT } from 'src/common/constants/image-upload.constant';
 
 @Injectable()
 export class ReviewService {
@@ -42,6 +44,8 @@ export class ReviewService {
     dto: createReviewReqDTO,
     reviewImages: Express.Multer.File[],
   ): Promise<CreateWithExpResDTO> {
+    this.validateReviewImageCount(reviewImages?.length ?? 0);
+
     const ramenya = await this.ramenyaModel
       .findById(dto.ramenyaId)
       .select('rating reviewCount');
@@ -269,6 +273,11 @@ export class ReviewService {
       throw new ForbiddenException('리뷰 수정 권한 없음');
     }
 
+    // 유지할 기존 이미지 + 새로 올린 이미지 합계로 장수 제한
+    this.validateReviewImageCount(
+      (dto.reviewImageUrls?.length ?? 0) + (reviewImages?.length ?? 0),
+    );
+
     //이미지 s3에 업로드
     const reviewImagesUrls = dto.reviewImageUrls;
 
@@ -434,5 +443,13 @@ export class ReviewService {
 
     return response;
 
+  }
+
+  private validateReviewImageCount(count: number) {
+    if (count > MAX_REVIEW_IMAGE_COUNT) {
+      throw new BadRequestException(
+        `리뷰 이미지는 최대 ${MAX_REVIEW_IMAGE_COUNT}장까지만 업로드할 수 있습니다.`,
+      );
+    }
   }
 }

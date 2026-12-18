@@ -27,6 +27,7 @@ import { JwtPayload } from 'src/common/types/jwtpayloadtype';
 import { uploadMenuBoardReqDTO } from './dto/req/uploadMenuBoard.req.dto';
 import { User } from 'src/common/decorators/user.decorator';
 import { FilesInterceptor } from '@nestjs/platform-express';
+import { IMAGE_UPLOAD_OPTIONS } from 'src/common/constants/image-upload.constant';
 import { deleteMenuBoardReqDTO } from './dto/req/deleteMenuBoard.req.dto';
 import { Express } from 'express';
 import { OptionalAtGuard } from 'src/common/guards/optional-at.guard';
@@ -220,7 +221,7 @@ export class RamenyaController {
   })
   @ApiConsumes('multipart/form-data')
   @ApiBearerAuth('accessToken')
-  @UseInterceptors(FilesInterceptor('menuBoardImages'))
+  @UseInterceptors(FilesInterceptor('menuBoardImages', undefined, IMAGE_UPLOAD_OPTIONS))
   @Post('/menu-board')
   uploadMenuBoard(
     @User() user: JwtPayload,
