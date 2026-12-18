@@ -23,6 +23,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { deleteMenuBoardReqDTO } from './dto/req/deleteMenuBoard.req.dto';
 import { Express } from 'express';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { currentThumbnailUrls } from './ramenya.utils';
 
 @Injectable()
 export class RamenyaService {
@@ -71,7 +72,7 @@ export class RamenyaService {
     const ramenya = await this.ramenyaModel
       .findById(id)
       .select(
-        'name thumbnailUrl genre region address latitude longitude contactNumber instagramProfile businessHours recommendedMenu ramenroadReview isSelfmadeNoodle rating reviewCount menus reviews kakaoMapUrl kakaoMapDeepLink naverMapUrl naverMapDeepLink googleMapUrl googleMapDeepLink menuBoard isDeleted',
+        'name thumbnailUrl thumbnailUrls genre region address latitude longitude contactNumber instagramProfile businessHours recommendedMenu ramenroadReview isSelfmadeNoodle rating reviewCount menus reviews kakaoMapUrl kakaoMapDeepLink naverMapUrl naverMapDeepLink googleMapUrl googleMapDeepLink menuBoard isDeleted',
       )
       .populate({
         path: 'reviews',
@@ -106,7 +107,13 @@ export class RamenyaService {
         })) != null
       : false;
 
-    return { ...ramenya.toObject(), isBookmarked };
+    const ramenyaObject = ramenya.toObject();
+
+    return {
+      ...ramenyaObject,
+      thumbnailUrls: currentThumbnailUrls(ramenyaObject),
+      isBookmarked,
+    };
   }
 
   async addBookmark(user: JwtPayload, ramenyaId: string): Promise<void> {
