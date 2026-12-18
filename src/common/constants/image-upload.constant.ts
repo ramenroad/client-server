@@ -3,6 +3,9 @@ import { MulterOptions } from '@nestjs/platform-express/multer/interfaces/multer
 // 업로드 정책 상한 (초과 시 CommonService에서 400과 안내 메시지 반환)
 export const MAX_IMAGE_SIZE = 5_000_000; // 5MB
 
+// 리뷰 이미지 최대 장수 (게시글과 동일)
+export const MAX_REVIEW_IMAGE_COUNT = 10;
+
 // 변환 결과 이미지의 긴 변 최대 길이(px). 더 크면 비율 유지하며 축소
 export const MAX_IMAGE_DIMENSION = 2048;
 
