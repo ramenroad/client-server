@@ -24,6 +24,7 @@ import { JwtPayload } from 'src/common/types/jwtpayloadtype';
 import { getMyInfoResDTO } from './dto/res/getMyInfo.res.dto';
 import { getExpHistoryResDTO } from 'src/level/dto/res/getExpHistory.res.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { IMAGE_UPLOAD_OPTIONS } from 'src/common/constants/image-upload.constant';
 import { updateIsPublicReqDTO } from './dto/req/updateIsPublic.req.dto';
 import { Public } from 'src/common/decorators/public.decorator';
 import { getUserInfoResDTO } from './dto/res/getUserInfo.res.dto';
@@ -128,7 +129,7 @@ export class MypageController {
   })
   @ApiBearerAuth('accessToken')
   @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FileInterceptor('profileImageFile'))
+  @UseInterceptors(FileInterceptor('profileImageFile', IMAGE_UPLOAD_OPTIONS))
   @Patch('/image')
   updateProfileImage(
     @User() user: JwtPayload,

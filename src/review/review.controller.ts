@@ -18,6 +18,7 @@ import {
   ApiResponse,
 } from '@nestjs/swagger';
 import { FilesInterceptor } from '@nestjs/platform-express';
+import { IMAGE_UPLOAD_OPTIONS } from 'src/common/constants/image-upload.constant';
 import { User } from 'src/common/decorators/user.decorator';
 import { JwtPayload } from 'src/common/types/jwtpayloadtype';
 import { createReviewReqDTO } from './dto/req/createReview.req.dto';
@@ -49,7 +50,7 @@ export class ReviewController {
   })
   @ApiConsumes('multipart/form-data')
   @ApiBearerAuth('accessToken')
-  @UseInterceptors(FilesInterceptor('reviewImages'))
+  @UseInterceptors(FilesInterceptor('reviewImages', undefined, IMAGE_UPLOAD_OPTIONS))
   @Post()
   createReview(
     @User() user: JwtPayload,
@@ -126,7 +127,7 @@ export class ReviewController {
   })
   @ApiConsumes('multipart/form-data')
   @ApiBearerAuth('accessToken')
-  @UseInterceptors(FilesInterceptor('reviewImages'))
+  @UseInterceptors(FilesInterceptor('reviewImages', undefined, IMAGE_UPLOAD_OPTIONS))
   @Patch(':reviewId')
   updateReview(
     @User() user: JwtPayload,

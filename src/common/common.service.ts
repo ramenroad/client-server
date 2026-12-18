@@ -6,6 +6,11 @@ import {
 import * as AWS from 'aws-sdk';
 import * as sharp from 'sharp';
 import { Express } from 'express';
+import {
+  MAX_IMAGE_DIMENSION,
+  MAX_IMAGE_SIZE,
+  MAX_INPUT_PIXELS,
+} from './constants/image-upload.constant';
 
 @Injectable()
 export class CommonService {
@@ -22,7 +27,7 @@ export class CommonService {
       },
     });
     this.s3 = new AWS.S3();
-    this.MAXIMUM_IMAGE_SIZE = 5000000; // 이미지 용량 5MB 제한
+    this.MAXIMUM_IMAGE_SIZE = MAX_IMAGE_SIZE; // 이미지 용량 5MB 제한
     this.ACCEPTABLE_MIME_TYPES = ['image/jpg', 'image/png', 'image/jpeg', 'image/webp']; // 이미지 확장자 제한
     this.S3_BUCKET_NAME = process.env.S3_BUCKET_NAME;
   }
@@ -66,10 +71,23 @@ export class CommonService {
 
   async convertToWebp(buffer: Buffer): Promise<Buffer> {
     try {
-      const webpBuffer = await sharp(buffer).webp({ quality: 85, effort: 4 }).toBuffer();
+      const webpBuffer = await sharp(buffer, { limitInputPixels: MAX_INPUT_PIXELS })
+        .rotate() // EXIF 방향 정보를 픽셀에 반영 (메타데이터 제거 시 사진이 눕는 문제 방지)
+        .resize({
+          width: MAX_IMAGE_DIMENSION,
+          height: MAX_IMAGE_DIMENSION,
+          fit: 'inside',
+          withoutEnlargement: true,
+        })
+        .keepIccProfile() // Display P3 등 원본 색 공간 유지
+        .webp({ quality: 90, effort: 4, smartSubsample: true })
+        .toBuffer();
 
       return webpBuffer;
     } catch (error) {
+      if (error instanceof Error && error.message.includes('pixel limit')) {
+        throw new BadRequestException('이미지 해상도가 너무 큽니다.');
+      }
       throw new Error('WebP 변환 실패');
     }
   }
