@@ -96,8 +96,14 @@ export class getRamenyaByIdResDTO {
   @ApiProperty()
   name: string;
 
-  @ApiProperty()
+  @ApiProperty({ description: '대표 사진 중 첫 번째 (thumbnailUrls[0])' })
   thumbnailUrl: string;
+
+  @ApiProperty({
+    type: [String],
+    description: '대표 사진 목록. 순서대로 노출하고 첫 번째가 thumbnailUrl입니다.',
+  })
+  thumbnailUrls: string[];
 
   @ApiProperty()
   genre: string[];

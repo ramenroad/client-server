@@ -37,10 +37,18 @@ export class ramenya extends Document {
   })
   name: string;
 
+  /** 대표 사진 중 첫 번째. thumbnailUrls[0]과 항상 같다 (어드민에서 맞춰 저장). */
   @Prop({
     required: false,
   })
   thumbnailUrl: string;
+
+  /** 대표 사진 목록. 순서대로 노출되고 첫 번째가 thumbnailUrl이다. */
+  @Prop({
+    type: [String],
+    default: [],
+  })
+  thumbnailUrls: string[];
 
   @Prop({
     required: true,
